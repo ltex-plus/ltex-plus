@@ -61,6 +61,16 @@ Many LaTeX authors use `\text` for subscripts and superscripts, e.g., `$h_{\text
 
 However, for subscripts and superscripts in LaTeX, `\text` should not be used. The reason is that contents of `\text` will be typeset according to the current text font, which might be bold or italic (e.g., in a standard “proposition” environment), leading to wrong bold or italic subscripts and superscripts. Instead of `\text`, `\mathrm` (or `\mathsf`, if you are using a sans-serif math font) should be used. This will also eliminate the false positive produced by LTeX+. Use `\text` only for real text, i.e., only in places where you could semantically close the formula and open another one after the text.
 
+### Why is text between dollar signs not checked?
+
+LTeX+ does not check math. It replaces each formula with a placeholder before the check, so that LanguageTool sees a word in its place. Text that LTeX+ takes for math is therefore not checked. Whether a `$` opens math depends on the markup language:
+
+- **LaTeX, BibTeX and Typst:** a `$` always opens math. To write a dollar sign as text, write `\$`.
+- **Markdown, MDX, Quarto and R Markdown:** LTeX+ follows [pandoc's rule](https://pandoc.org/MANUAL.html#math). A `$` opens math only if the character after it is not whitespace, and the closing `$` must not follow whitespace and must not be followed by a digit. The math cannot contain a `$` that is not escaped with a backslash. So prices stay text: in `From $20 to $30, see $x = 1$.`, only `$x = 1$` is math.
+- **Org:** LTeX+ follows the rule of Org's own parser. A `$` opens math only if the character after it is not whitespace, `,`, `.` or `;`, and the closing `$` must not follow whitespace, `,` or `.`, and must be followed by whitespace, punctuation or the end of the line. The closing `$` must be in the same paragraph or list item as the opening one. `$$...$$` is math too, if it closes in the same paragraph.
+
+If a document uses dollar signs but no formulas, you can turn off math between dollars for its language with [`ltex.dollarMath`](settings.html#ltexdollarmath), for example `{"mdx": false}` for MDX. Dollars are then checked as text. [`ltex.markdown.nodes`](settings.html#ltexmarkdownnodes) cannot do this: it decides what happens to math that LTeX+ has recognized, not whether LTeX+ looks for it.
+
 ### What does LTeX+ stand for?
 
 LTeX+ is a portmanteau word from LT (LanguageTool) and TeX/LaTeX. TeX itself is an abbreviation of the Greek “τέχνη” (art/craft), while LaTeX is short for “Lamport TeX” after its creator Leslie Lamport. The X is pronounced like the “ch” in “loch”.

@@ -54,6 +54,17 @@ To use the first option and explicitly specify an external file, add the path of
 
 A leading tilde (`~`) in the path is resolved with the home directory of the user. Relative paths are resolved relative to the `.vscode` directory in which you specify the external file, except for user settings, in which the path is resolved to the global storage path of the LTeX+ extension (this path is printed when using the [`LTeX: Show Status Information`](commands.html#ltex-show-status-information) command). If in doubt, use absolute paths instead.
 
+A path may also start with `${workspaceFolder}`, followed by `/` or `\`. `${workspaceFolder}` stands for the workspace folder that contains the document, in every scope. So one entry in the user settings reaches a file that each project keeps, and the project can commit that file:
+
+```json
+"ltex.dictionary": {
+  "en-US": [":${workspaceFolder}/.ltex/dictionary.en-US.txt", ":~/ltex.dictionary.en-US.txt"]
+},
+"ltex.configurationTarget": { "dictionary": "userExternalFile" }
+```
+
+For a document that no workspace folder contains, such as an unsaved one, an entry starting with `${workspaceFolder}` is skipped. In the example, a document in a project gets the words of both files, and a document outside every project only those of the second file. Quick fixes write to the first of the two files that applies to the document, because [`ltex.configurationTarget`](../settings.html#ltexconfigurationtarget) is set to `userExternalFile`. With its default, `workspaceFolderExternalFile`, quick fixes in a project write to the project's `.vscode/ltex.dictionary.en-US.txt` instead, as described below; the words of the `${workspaceFolder}` file are still accepted. Editors that leave external files to LTeX+ LS resolve `${workspaceFolder}` in the same way (see [Server-Managed External Setting Files](../ltex-ls-plus/server-usage.html#server-managed-external-setting-files)), so the same entry reaches the same file from them.
+
 The other option is using one of LTeX+'s implicit defaults for external files. The following files are automatically read (if existing). By default, all quick fixes such as `Add to dictionary` write into these files when being executed.
 
 - `LTEX_GLOBAL_STORAGE_PATH/ltex.SETTING.LANGUAGE.txt`, where `LTEX_GLOBAL_STORAGE_PATH` is the global storage path of the LTeX+ extension
@@ -62,7 +73,7 @@ The other option is using one of LTeX+'s implicit defaults for external files. T
 
 `SETTING` is the name of the setting, and `LANGUAGE` is the language code (like in [`ltex.language`](../settings.html#ltexlanguage)), for example `ltex.dictionary.en-US.txt`. You can use the [`LTeX: Show Status Information`](commands.html#ltex-show-status-information) command to see the paths of these three directories. For examples, see [“Where does vscode-ltex-plus  save its settings (e.g., dictionary, false positives)?”](../faq.html#where-does-vscode-ltex-plus-save-its-settings-eg-dictionary-false-positives) in the FAQ.
 
-When executing a quick fix such as `Add to dictionary`, LTeX+ will do the following if the value of [`ltex.configurationTarget`](../settings.html#ltexconfigurationtarget) ends with `ExternalFile` (which it does by default): First, retrieve the list of the setting corresponding to the quick fix and to the language of the text in which the quick fix was executed. Then, pick the first entry that explicitly specifies an external file (i.e., the first entry starting with `:`). If there is no such entry, the implicit default path (see above) is used. The resulting external file is then appended with the entry to be added by the quick fix. If the file doesn't exist, it will be created, along with all necessary parent directories, if any are missing.
+When executing a quick fix such as `Add to dictionary`, LTeX+ will do the following if the value of [`ltex.configurationTarget`](../settings.html#ltexconfigurationtarget) ends with `ExternalFile` (which it does by default): First, retrieve the list of the setting corresponding to the quick fix and to the language of the text in which the quick fix was executed. Then, pick the first entry that explicitly specifies an external file (i.e., the first entry starting with `:`), leaving out entries starting with `${workspaceFolder}` if no workspace folder contains the document. If there is no such entry, the implicit default path (see above) is used. The resulting external file is then appended with the entry to be added by the quick fix. If the file doesn't exist, it will be created, along with all necessary parent directories, if any are missing.
 
 The scope in which this procedure is applied is determined by the [`ltex.configurationTarget`](../settings.html#ltexconfigurationtarget) setting, and by the relevant workspaces or workspace folders.
 

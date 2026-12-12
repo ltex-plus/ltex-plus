@@ -306,10 +306,10 @@ Such an editor can hand the work to the server by sending this in `InitializePar
 The server then:
 
 - reads the external files on every check and merges each file's contents with the values listed in the setting itself;
-- handles `_ltex.addToDictionary`, `_ltex.disableRules` and `_ltex.hideFalsePositives` itself and advertises them in `executeCommandProvider`: it appends the entry to the first external file listed for the language of the text, creating the file if necessary, and checks the open documents again, so the diagnostic disappears;
-- offers the three quick fixes only when the setting lists an external file for the language of the document.
+- handles `_ltex.addToDictionary`, `_ltex.disableRules` and `_ltex.hideFalsePositives` itself and advertises them in `executeCommandProvider`: it appends the entry to the first external file listed for the language of the text that names a file for the document (see below for `${workspaceFolder}`), creating the file if necessary, and checks the open documents again, so the diagnostic disappears;
+- offers the three quick fixes only when the setting lists such an external file for the language of the document.
 
-The files have the same format as in vscode-ltex-plus, one entry per line, so one file can be shared between editors. The server only accepts absolute paths and paths starting with `~`. Unlike vscode-ltex-plus, it does not use implicit default files.
+The files have the same format as in vscode-ltex-plus, one entry per line, so one file can be shared between editors. The server accepts absolute paths, paths starting with `~`, and paths starting with `${workspaceFolder}`, followed by `/` or `\`. `${workspaceFolder}` stands for the workspace folder that contains the document, the innermost one if folders are nested. The server takes the workspace folders from `InitializeParams.workspaceFolders`, or `rootUri` if the client sends no folders, and keeps them current through `workspace/didChangeWorkspaceFolders`. For a document that no workspace folder contains, such as an unsaved one, the entry is skipped, and the quick fixes write to the next file listed. So one entry such as `:${workspaceFolder}/.ltex/dictionary.en-US.txt` reaches a file that each project keeps, and vscode-ltex-plus resolves the same entry to the same file. Unlike vscode-ltex-plus, the server does not use implicit default files.
 
 The value is read only at `initialize`, so a change takes effect when the server is restarted. With the default `true`, the server behaves as before. The server announces that it supports this mode with `"experimental": {"manageExternalFiles": true}` in its `ServerCapabilities`, so a client can check for it before sending `false`.
 
